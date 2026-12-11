@@ -1,0 +1,17 @@
+  Claude wants to use テキストエディット
+
+
+   │ TextEdit の操作許可が取れるかを確認するため(画面操作やスクリーンショットは行いません)
+
+     ◉ テキストエディット (full access)
+
+   Claude works in these apps in the background while you use your Mac.
+
+   With full access, Claude can change or delete files on your computer without asking first.
+   This approval lasts up to 24 hours.
+
+   ❯ Deny, and tell Claude what to do differently
+     Allow for this session (1 app)
+
+
+  enter to confirm · esc to cancel

@@ -13,6 +13,12 @@ describe('parsePane', () => {
     expect(s.prompt?.cursor).toBe(0)
     expect(s.prompt?.title).toBe('WARNING: Loading development channels')
   })
+  test('dev channel warning with the lower-case footer (v2.1.345)', () => {
+    const s = parsePane(fx('dev-channel-warning-2.1.345.txt'))
+    expect(s.prompt?.kind).toBe('dev_channel_warning')
+    expect(s.prompt?.options).toEqual(['I am using this for local development', 'Exit'])
+    expect(s.prompt?.cursor).toBe(0)
+  })
   test('workspace trust (unnumbered, cursor on No)', () => {
     const s = parsePane(fx('workspace-trust.txt'))
     expect(s.prompt?.kind).toBe('workspace_trust')
@@ -24,6 +30,13 @@ describe('parsePane', () => {
     expect(s.prompt?.kind).toBe('cu_app_approval')
     expect(s.prompt?.options).toEqual(['Deny, and tell Claude what to do differently (esc)', 'Allow for this session (1 app)'])
     expect(s.prompt?.body).toContain('テキストエディット')
+  })
+  test('computer use app approval (v2.1.345)', () => {
+    const s = parsePane(fx('cu-app-approval-2.1.345.txt'))
+    expect(s.prompt?.kind).toBe('cu_app_approval')
+    expect(s.prompt?.options).toEqual(['Deny, and tell Claude what to do differently', 'Allow for this session (1 app)'])
+    // the screen spells the app name in decomposed form (テ + ゙)
+    expect(s.prompt?.title.normalize('NFC')).toBe('Claude wants to use テキストエディット')
   })
   test('tool permission', () => {
     const s = parsePane(fx('tool-permission.txt'))

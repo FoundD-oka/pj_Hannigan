@@ -12,7 +12,7 @@
 - 2026-10-27 に方針を変えた。今の Hannigan の WebChat は使わず、OpenMausBot をベースに新規に作る。VPS の Hannigan（と同居していた ccr）は消して OpenMausBot に置き換え、7 日間の運用テストは打ち切った（2.1）
 - 新しいものの置き場所（このリポジトリの中か、別リポジトリか、OpenMausBot のフォークか）は新しいスレッドで決める
 
-## 2. 現状（2026-10-31）
+## 2. 現状（2026-12-11）
 
 ### 2.1 動いているもの
 
@@ -20,18 +20,19 @@
 
 | 部品 | 場所 | 状態 |
 | --- | --- | --- |
-| OpenMausBot サーバー | XServer VPS 162.43.38.222（Ubuntu 24.04、Node 24.21.0）。ユーザー `hannigan` に `openmausbot@0.1.134`（2026-10-31 に更新）を npm で `~/.local` へ導入。データは `~/.openmausbot`。systemd `openmausbot.service` が `openmausbot serve --public-url https://hannigan.found-d.com --no-pair` を動かす（`127.0.0.1:8799`、webhook は `127.0.0.1:8800`） | 稼働中。`https://hannigan.found-d.com`。ログインは端末のペアリング。エンジンは標準の Claude ドライバー（Claude Code 2.1.310、claude.ai の Max でログイン済み）。2026-10-27 に画面からの 1 往復を確認 |
+| OpenMausBot サーバー | XServer VPS 162.43.38.222（Ubuntu 24.04、Node 24.21.0）。ユーザー `hannigan` に `openmausbot@0.1.201`（2026-12-11 に更新）を npm で `~/.local` へ導入。データは `~/.openmausbot`。systemd `openmausbot.service` が `openmausbot serve --public-url https://hannigan.found-d.com --no-pair` を動かす（`127.0.0.1:8799`、webhook は `127.0.0.1:8800`） | 稼働中。`https://hannigan.found-d.com`。ログインは端末のペアリング（30 日使わないと切れる。2026-12-11 時点で全部切れている）。エンジンは標準の Claude ドライバー（Claude Code 2.1.345）。**claude.ai のログインが切れていて、Hunnigan ボットと記憶の整理が動かない**（2026-12-11）。画面の設定から Claude にログインし直す |
 | TLS | VPS の Caddy 2.6.2（apt）。`/etc/caddy/Caddyfile` は OpenMausBot の 1 サイトだけ（`/hooks/*` → 8800、ほか → 8799、`flush_interval -1`。SSE がたまるので `encode` は付けない） | 証明書は前の Hannigan と同じものを引き継いだ |
 | 消したもの | Hannigan のハブ・秘書・コード・データ。ccr 一式（OpenClaw、Authelia、ccr-bots、ws-bridge、証明書更新、関連ユーザー 9 人、SSH の設定）。この Mac の Hannigan ワーカー（launchd から外した） | バックアップはこの Mac の `~/Backups/vps-162.43.38.222-20261027/`（2.26GB と追加分、SHA-256 付き）。秘密情報を含むのでリポジトリには入れない |
 | 中継サーバー | VPS。ユーザー `hannigan`、`/home/hannigan/hannigan-relay`、データ `~/.hannigan-relay`、systemd `hannigan-relay.service`（`127.0.0.1:8820`）。Caddy が `/hannigan-relay/*` を渡す。設計は [05](design/05-omb-mac-relay.md) | 稼働中。OpenMausBot のエンジン「レモンm4」（ID `mac-m4-mini`、`customAcp`）がこれを使う |
 | この Mac の常駐プログラム | ID `m4-mini`。`relay/mac-agent.ts`、設定 `~/.hannigan-mac`、作業フォルダ `~/hannigan-t11` | 接続中。launchd `com.hannigan.mac-agent` で自動起動。tmux サーバーは CU の権限を借りるため Terminal.app が起動する |
-| 会社の Mac の常駐プログラム | ID `office`。OpenMausBot のエンジン「カボス」（ID `mac-office`）。作業フォルダ `~/hannigan-work` | 接続中（2026-10-31）。Team プランなので純正 CU は使わない |
+| 会社の Mac の常駐プログラム | ID `office`。OpenMausBot のエンジン「カボス」（ID `mac-office`）。作業フォルダ `~/hannigan-work` | 接続中（2026-12-11 に 1 往復を確認）。Team プランなので純正 CU は使わない。Claude Code 2.1.345 で確認画面の文言が変わったので、リポジトリを更新して常駐プログラムを再起動する必要がある |
 | リポジトリ | `https://github.com/FoundD-oka/pj_Hannigan`（main） | VPS にはチェックアウトを置いていない |
 
 入り方: この Mac から `ssh -i ~/.ssh/hannigan-vps root@162.43.38.222`。端末を足すときは `sudo -iu hannigan openmausbot pair --public-url https://hannigan.found-d.com`（コードは 1 回限り、5 分で失効）、一覧と取り消しは `openmausbot sessions`。版を上げるときは `systemctl stop openmausbot`、`~/.openmausbot` を tar で `/home/hannigan/backups/` へ控える、`sudo -iu hannigan npm install --global --prefix /home/hannigan/.local openmausbot@X.Y.Z`、`systemctl start openmausbot`。戻すときは前の版を入れ直して tar を展開する。そのあと質問カードと、記憶の整理のフォルダ名 `omb-acp-memory-` が変わっていないかを確かめる。
 
 ### 2.2 どこまで確認できているか
 
+- 2026-10-31 のあと、OpenMausBot は 6 週間使われていなかった。2026-12-11 に 0.1.201 へ上げて、レモンm4、カボス、CU の質問カード（許可と拒否）を確かめ直した。Mac の再起動からの自動復帰も、12-07 の macOS 更新で確かめられた（[omb-mac-relay](verification/omb-mac-relay/README.md) 6 章）
 - Phase 0〜3 は完了。Phase 3 の出口条件は 7 つ中 6 つを偽 Claude の自動試験で、主要経路を本物の Claude で確認（[phase3-e2e](verification/phase3-e2e/README.md)）
 - Phase 4 は出口条件 4 つ中 2 つを実機で確認した（Mac 再起動からの自動復帰と launchd、VPS 再起動からの復元）。「2 台以上を別ネットワークから同時につなぎ、WebChat から使い分けて結果が戻る」は、wss での一巡を自宅 Mac 1 台で確かめただけ。会社の Mac も 2026-10-25 からつながっているので、2 台の使い分けを 1 回通せば判定できる。もう 1 つの残りは CU 承認の補助経路（[phase4-vps](verification/phase4-vps/README.md)、4.3）
 - 自動試験: 単体 118 件、偽 Claude の通し 64 件（`bun test test/unit`、`bun test test/e2e-fake`）

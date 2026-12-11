@@ -57,6 +57,7 @@ OpenMausBot は acp-client を自由に作り直す（停止のあと、アイ�
 - CU の macOS 権限は、tmux サーバーを起動したアプリから引き継がれる。launchd から起動した tmux には権限がなかったので、常駐プログラムは `open -a Terminal` で `start-tmux-server.command` を開き、`keepalive` セッションで起動を確かめてから Claude を起動する。Terminal.app に権限を付けておけば、システム設定の追加の操作は要らない。tmux サーバーを起動するたびに Terminal のウィンドウが開くのが弱点。配布版の正式な形（署名した小さなアプリに権限を付けるなど）は未定
 - 描画途中の画面を別のダイアログとして拾うので、700ms 落ち着いてからカードを出す。カードが開いたあとに描き直されたら、回答は最新のダイアログへ送る
 - CU の拒否は `{"granted":[],"denied":[]}` しか返らないので、選択キーを送る前にチャネルで「拒否された、頼み直さない」と伝える
+- 端末ダイアログの見分け方は Claude Code の画面の文言に頼っていて、`shared/pane.ts` にまとめてある。Claude Code は Mac ごとに自動で上がるので、文言が変わると Mac の常駐プログラムが確認画面を読めなくなる。2.1.345 で案内が小文字になり、CU の確認画面の見出しも変わった（2026-12-11 に対応）。直したら、全部の Mac のリポジトリを更新して常駐プログラムを再起動する
 
 ## 5. 接続が切れたとき
 
@@ -93,6 +94,7 @@ CU を使う Mac では、次の 2 つを先に済ませる。付けたあとに
 VPS の `~/.openmausbot/config.json` の `instances` に `customAcp` を足し、OpenMausBot を再起動する。`config.cli` は `/usr/bin/node /home/hannigan/hannigan-relay/acp-client.js --mac ID`。
 
 - `instances` を書くと標準のエンジン一覧は使われなくなる。`claude` などの標準の項目を必ず一緒に残す（2026-10-31 に Mac の項目だけ書いて、VPS の Claude を止めてしまった）
+- 端末のペアリングは、30 日使わないと切れる（`OMB_SESSION_TTL_DAYS`）。しばらく使わなかったあとは、`openmausbot pair` で端末をつなぎ直す
 - ボットのエンジンは、0.1.134 からチャット上部のモデル欄で切り替えられる。Mac のエンジンがエンジン名の見出しで並び、選ぶとボットの `modelSelection` に保存される。0.1.127 の npm 版には無く、API（`PATCH /api/bots/ID`）で設定していた
 
 ## 8. まだ移していないもの

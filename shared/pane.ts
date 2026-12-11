@@ -20,7 +20,8 @@ export type PaneState = {
 }
 
 const RULE_RE = /^\s*[─━]{40,}\s*$/
-const FOOTER_RE = /(Enter to confirm|Esc to cancel)/
+// v2.1.345 writes the footer in lower case ("enter to confirm · esc to cancel")
+const FOOTER_RE = /(enter to confirm|esc to cancel)/i
 const CURSOR_RE = /^(\s*)❯\s/
 // v2.1.296 shows a spinner line such as "✽ Hashing… (11s · ↓ 448 tokens)" or "✶ Bunning…" while working;
 // older builds also showed "esc to interrupt". A finished turn reads "✻ Churned for 56s · done 20:01" (no ellipsis).
@@ -29,7 +30,8 @@ const WORKING_RE = /(esc to interrupt|^\s*[✻✶✽✢✳✺·*]\s+\S+…)/im
 const KIND_PATTERNS: [PromptKind, RegExp][] = [
   ['dev_channel_warning', /WARNING: Loading development channels/],
   ['workspace_trust', /(Is this a project you created or one you trust|Yes, I trust this folder)/],
-  ['cu_app_approval', /Computer Use wants to control/],
+  // v2.1.345 titles it "Claude wants to use <app>"; the session-wide allow option tells it from other dialogs
+  ['cu_app_approval', /Computer Use wants to control|Claude wants to use[\s\S]*Allow for this session/],
   ['tool_permission', /Do you want to proceed\?/],
 ]
 
