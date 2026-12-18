@@ -25,7 +25,7 @@
 | 消したもの | Hannigan のハブ・秘書・コード・データ。ccr 一式（OpenClaw、Authelia、ccr-bots、ws-bridge、証明書更新、関連ユーザー 9 人、SSH の設定）。この Mac の Hannigan ワーカー（launchd から外した） | バックアップはこの Mac の `~/Backups/vps-162.43.38.222-20261027/`（2.26GB と追加分、SHA-256 付き）。秘密情報を含むのでリポジトリには入れない |
 | 中継サーバー | VPS。ユーザー `hannigan`、`/home/hannigan/hannigan-relay`、データ `~/.hannigan-relay`、systemd `hannigan-relay.service`（`127.0.0.1:8820`）。Caddy が `/hannigan-relay/*` を渡す。設計は [05](design/05-omb-mac-relay.md) | 稼働中。OpenMausBot のエンジン「レモンm4」（ID `mac-m4-mini`、`customAcp`）がこれを使う |
 | この Mac の常駐プログラム | ID `m4-mini`。`relay/mac-agent.ts`、設定 `~/.hannigan-mac`、作業フォルダ `~/hannigan-t11` | 接続中。launchd `com.hannigan.mac-agent` で自動起動。tmux サーバーは CU の権限を借りるため Terminal.app が起動する |
-| 会社の Mac の常駐プログラム | ID `office`。OpenMausBot のエンジン「カボス」（ID `mac-office`）。作業フォルダ `~/hannigan-work` | 接続中（2026-12-11 に 1 往復を確認）。Team プランなので純正 CU は使わない。Claude Code 2.1.345 で確認画面の文言が変わったので、リポジトリを更新して常駐プログラムを再起動する必要がある |
+| 会社の Mac の常駐プログラム | ID `office`。OpenMausBot のエンジン「カボス」（ID `mac-office`）。作業フォルダ `~/hannigan-work` | 接続中。Team プランなので純正 CU は使わない。リポジトリの場所は launchd の plist の `WorkingDirectory`（接続の手順では `~/pj-Hannigan`）。2026-12-18 に Claude Code 2.1.345 向けの修正を入れて、1 往復を確認 |
 | リポジトリ | `https://github.com/FoundD-oka/pj_Hannigan`（main） | VPS にはチェックアウトを置いていない |
 
 入り方: この Mac から `ssh -i ~/.ssh/hannigan-vps root@162.43.38.222`。端末を足すときは `sudo -iu hannigan openmausbot pair --public-url https://hannigan.found-d.com`（コードは 1 回限り、5 分で失効）、一覧と取り消しは `openmausbot sessions`。版を上げるときは `systemctl stop openmausbot`、`~/.openmausbot` を tar で `/home/hannigan/backups/` へ控える、`sudo -iu hannigan npm install --global --prefix /home/hannigan/.local openmausbot@X.Y.Z`、`systemctl start openmausbot`。戻すときは前の版を入れ直して tar を展開する。そのあと質問カードと、記憶の整理のフォルダ名 `omb-acp-memory-` が変わっていないかを確かめる。
